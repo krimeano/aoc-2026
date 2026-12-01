@@ -1,7 +1,9 @@
 use std::collections::HashMap;
 use std::collections::BinaryHeap;
 
-fn solve_1(input: &str) -> i32 {
+
+
+fn solve_0(input: &str, reverse: bool) -> i32 {
     let mut count_ids: HashMap<i32, u32> = HashMap::new();
 
     for line in input.lines() {
@@ -14,20 +16,27 @@ fn solve_1(input: &str) -> i32 {
     let mut heap = BinaryHeap::from(
         count_ids
             .into_iter()
-            .map(|(id, count)| (count, id))
+            .map(|(id, count)| (if reverse { u32::MAX - count } else { count }, id))
             .collect::<Vec<_>>(),
     );
+
     let mut result = 1;
-    result *=  heap.pop().unwrap().1;
-    result *=  heap.pop().unwrap().1;
-    result *=  heap.pop().unwrap().1;
+
+    for _ in 0..3 {
+        result *=  heap.pop().unwrap().1;
+    }
 
     result
 }
 
-fn solve_2(_input: &str) -> i32 {
-    0
+fn solve_1(input: &str) -> i32 {
+    solve_0(input, false)
 }
+
+fn solve_2(input: &str) -> i32 {
+    solve_0(input, true)
+}
+
 fn main() {
     println!("Day 01");
 
@@ -72,5 +81,10 @@ mod tests {
     #[test]
     fn test_solve_1() {
         assert_eq!(solve_1(FIXTURE), 186276);
+    }
+
+    #[test]
+    fn test_solve_2() {
+        assert_eq!(solve_2(FIXTURE), 193050);
     }
 }
