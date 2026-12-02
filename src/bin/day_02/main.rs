@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 const PATTERN: &str = "roygbv";
 
 fn pattern_map() -> std::collections::HashMap<char, i32> {
@@ -29,7 +31,31 @@ fn solve_1(input: &str) -> i32 {
     result
 }
 
-fn solve_2(_input: &str) -> i32 { 0 }
+fn solve_2(input: &str) -> u32 {
+    let mut count_chars: HashMap<char, u32> = HashMap::new();
+    for c in input.chars() {
+        *count_chars.entry(c).or_insert(0) += 1;
+    }
+    let size = PATTERN.len();
+    let mut cur = size;
+    let mut result = 0;
+    let mut shift = 0;
+
+    while cur > 0 {
+        let fixed_cur = cur % size;
+
+        let c = PATTERN.chars().nth(fixed_cur).unwrap();
+        if let Some(count) = count_chars.get(&c) {
+            result += count * (size as u32) - shift;
+            shift = 1;
+        } else {
+            shift += 1;
+        }
+
+        cur -= 1;
+    }
+    result
+}
 
 fn main() {
     println!("Day 02");
@@ -62,7 +88,15 @@ mod tests {
 
     #[test]
     fn test_solve_2() {
-        assert_eq!(solve_2(""), 0);
+        const FIXTURES: [(&str, u32); 4] = [
+            ("rybryb", 32),
+            ("vrvbvg", 33),
+            ("groovyyoyo", 55),
+            ("roygbvroygbvroygbv", 103),
+        ];
+        for (program, expected) in FIXTURES {
+            assert_eq!(solve_2(program), expected);
+        }
     }
 
 }
