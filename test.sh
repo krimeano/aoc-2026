@@ -1,1 +1,1 @@
-cargo test --bin day_01
+cargo test --bin day_02

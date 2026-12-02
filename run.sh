@@ -1,1 +1,1 @@
-cargo run --quiet --bin day_01
+cargo run --quiet --bin day_02
