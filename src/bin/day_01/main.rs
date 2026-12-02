@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 use std::collections::BinaryHeap;
-
+use std::time::Instant;
 
 
 fn solve_0(input: &str, reverse: bool) -> i32 {
@@ -29,15 +29,20 @@ fn solve_0(input: &str, reverse: bool) -> i32 {
     result
 }
 
+
 fn solve_1(input: &str) -> i32 {
     solve_0(input, false)
 }
+
 
 fn solve_2(input: &str) -> i32 {
     solve_0(input, true)
 }
 
+
 fn main() {
+    let timer = Instant::now();
+
     println!("Day 01");
 
     let file_contents: &str = include_str!("../../../input/day_01.txt");
@@ -47,8 +52,9 @@ fn main() {
 
     print!("2: ");
     println!("{}", solve_2(file_contents));
-}
 
+    println!("t = {:?}", timer.elapsed());
+}
 
 
 #[cfg(test)]
@@ -78,6 +84,7 @@ mod tests {
 43
 76
 "#;
+
     #[test]
     fn test_solve_1() {
         assert_eq!(solve_1(FIXTURE), 186276);

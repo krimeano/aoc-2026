@@ -1,6 +1,9 @@
 use std::collections::HashMap;
+use std::time::Instant;
+
 
 const PATTERN: &str = "roygbv";
+
 
 fn pattern_map() -> std::collections::HashMap<char, i32> {
     let mut map = std::collections::HashMap::new();
@@ -9,6 +12,7 @@ fn pattern_map() -> std::collections::HashMap<char, i32> {
     }
     map
 }
+
 
 fn solve_1(input: &str) -> i32 {
     let map = pattern_map();
@@ -30,6 +34,7 @@ fn solve_1(input: &str) -> i32 {
 
     result
 }
+
 
 fn solve_2(input: &str) -> u32 {
     let mut count_chars: HashMap<char, u32> = HashMap::new();
@@ -57,7 +62,10 @@ fn solve_2(input: &str) -> u32 {
     result
 }
 
+
 fn main() {
+    let timer = Instant::now();
+
     println!("Day 02");
     let file_contents: &str = include_str!("../../../input/day_02.txt").trim();
 
@@ -66,6 +74,8 @@ fn main() {
 
     print!("2: ");
     println!("{}", solve_2(file_contents));
+
+    println!("t = {:?}", timer.elapsed());
 }
 
 #[cfg(test)]
@@ -98,5 +108,4 @@ mod tests {
             assert_eq!(solve_2(program), expected);
         }
     }
-
 }
