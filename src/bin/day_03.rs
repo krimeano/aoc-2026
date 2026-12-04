@@ -28,7 +28,7 @@ fn main() {
 
     println!("Day 03");
 
-    let file_contents: &str = include_str!("../../../input/day_03.txt");
+    let file_contents: &str = include_str!("../../input/day_03.txt");
 
     print!("1: ");
     println!("{}", solve_1(file_contents));

@@ -67,7 +67,7 @@ fn main() {
     let timer = Instant::now();
 
     println!("Day 02");
-    let file_contents: &str = include_str!("../../../input/day_02.txt").trim();
+    let file_contents: &str = include_str!("../../input/day_02.txt").trim();
 
     print!("1: ");
     println!("{}", solve_1(file_contents));
