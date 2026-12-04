@@ -14,32 +14,31 @@ fn count_instructions(line: &str) -> usize {
         return 1;
     }
 
-    for ix in 2..line.len() {
-        let mut pattern_colors: HashMap<char, HashSet<usize>> = HashMap::new();
-
-        for c in known_colors.keys() {
-            pattern_colors.insert(*c, HashSet::new());
-
-            for pos in known_colors[c].iter() {
-                pattern_colors.get_mut(c).unwrap().insert(pos % ix);
-            }
-        }
-
+    for period in 2..line.len() {
         let mut positions_taken: HashSet<usize> = HashSet::new();
         let mut collision   = false;
 
-        for c in pattern_colors.keys() {
-            for pos in pattern_colors[c].iter() {
-                if positions_taken.contains(pos) {
+        for c in known_colors.keys() {
+            let mut current_positions: HashSet<usize> = HashSet::new();
+
+            for position in known_colors[c].iter() {
+                let pos = position % period;
+
+                if !current_positions.contains(&pos) && positions_taken.contains(&pos) {
                     collision = true;
                     break;
                 }
-                positions_taken.insert(*pos);
+                current_positions.insert(pos);
+                positions_taken.insert(pos);
+            }
+
+            if collision {
+                break;
             }
         }
 
         if !collision {
-            return ix;
+            return period;
         }
     }
 
@@ -99,13 +98,14 @@ o??v???y
 ???
 "#;
 
-        const FIXTURES: [(&str, usize); 6] = [
+        const FIXTURES: [(&str, usize); 7] = [
             ("???", 1),
             ("??b?????", 1),
             ("rgbrgbrgbr", 3),
             ("?rv", 2),
             ("o??v???y", 5),
             ("??bg?v??", 4),
+            ("r?v", 3),
         ];
 
         for (program, expected) in FIXTURES {
