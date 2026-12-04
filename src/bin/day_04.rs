@@ -57,7 +57,15 @@ fn solve_1(input: &str) -> usize {
 }
 
 
-fn solve_2(_input: &str) -> u32 { 0 }
+fn solve_2(input: &str) -> usize {
+    let line: &str = &input.lines()
+        .map(|x| x.trim())
+        .filter(|x| !x.is_empty())
+        .collect::<Vec<&str>>()
+        .join(&"");
+
+    count_instructions(line)
+}
 
 
 fn main() {
@@ -81,15 +89,16 @@ fn main() {
 mod tests {
     use super::*;
 
-    const TEST_INPUT: &str = r#"rgbrgbrgbr
+    #[test]
+    fn test_solve_1() {
+        const TEST_INPUT: &str = r#"rgbrgbrgbr
 ?rv
 o??v???y
 ??bg?v??
 ??b?????
 ???
 "#;
-    #[test]
-    fn test_solve_1() {
+
         const FIXTURES: [(&str, usize); 6] = [
             ("???", 1),
             ("??b?????", 1),
@@ -109,12 +118,21 @@ o??v???y
 
     #[test]
     fn test_solve_2() {
-        const FIXTURES: [(&str, u32); 1] = [
-            (r#""#, 0),
-        ];
-
-        for (input, expected) in FIXTURES {
-            assert_eq!(solve_2(input), expected);
-        }
+        const TEST_INPUT: &str = r#"rro??
+?g
+?g???
+??r?????
+??g?
+??
+yy?v?o
+???v
+b?g??
+?y??v?or
+????r?o
+??
+?????
+?r??v?r
+"#;
+        assert_eq!(solve_2(TEST_INPUT), 16);
     }
 }
