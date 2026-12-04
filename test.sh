@@ -1,2 +1,2 @@
 clear
-cargo test --bin day_04
+cargo test --bin day_03
