@@ -34,8 +34,8 @@ mod tests {
             (r#""#, 0),
         ];
 
-        for (program, expected) in FIXTURES {
-            assert_eq!(solve_1(program), expected);
+        for (input, expected) in FIXTURES {
+            assert_eq!(solve_1(input), expected);
         }
     }
 
@@ -45,8 +45,8 @@ mod tests {
             (r#""#, 0),
         ];
 
-        for (program, expected) in FIXTURES {
-            assert_eq!(solve_2(program), expected);
+        for (input, expected) in FIXTURES {
+            assert_eq!(solve_2(input), expected);
         }
     }
 }
