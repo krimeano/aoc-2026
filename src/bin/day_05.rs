@@ -78,10 +78,8 @@ impl Button {
 
 
 fn solve_1(input: &str) -> u32 {
-    let str_buttons = input.trim().split(" ").collect::<Vec<&str>>();
-    let buttons = str_buttons
-        .iter()
-        .map(|&label| Button::new(label))
+    let buttons = input.trim().split(" ")
+        .map(|label| Button::new(label))
         .collect::<Vec<Button>>();
     let mut current_values:HashSet<u32> = HashSet::from([0]);
     for _ in 0..3 {
@@ -100,7 +98,32 @@ fn solve_1(input: &str) -> u32 {
 }
 
 
-fn solve_2(_input: &str) -> u32 { 0 }
+fn solve_2(input: &str) -> u32 {
+    let buttons = input.trim().split(" ")
+        .map(|label| Button::new(label))
+        .collect::<Vec<Button>>();
+    let mut visited:HashSet<u32> = HashSet::new();
+    let mut current_values:HashSet<u32> = HashSet::from([0]);
+
+    while !current_values.is_empty() {
+        let mut new_values: HashSet<u32> = HashSet::new();
+
+        for current in current_values {
+            visited.insert(current);
+
+            for button in &buttons {
+                let value = button.press(current);
+                if value < 10000 && !visited.contains(&value) {
+                    new_values.insert(value);
+                }
+            }
+        }
+
+        current_values = new_values;
+    }
+
+    visited.iter().sum()
+}
 
 
 fn main() {
@@ -172,7 +195,7 @@ mod tests {
     #[test]
     fn test_solve_2() {
         const FIXTURES: [(&str, u32); 1] = [
-            (r#""#, 0),
+            ("[9] [*9] [/2] [1->9] [oct] [bksp]\n", 35332647),
         ];
 
         for (input, expected) in FIXTURES {
