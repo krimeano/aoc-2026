@@ -1,10 +1,6 @@
 use std::time::Instant;
-// use std::f64::ceil;
-// use std::f64::sqrt;
 
-
-fn solve_1(input: &str) -> String {
-    let seed_length: usize;
+fn parse_input(input: &str) -> (&str, usize, usize) {
     let mut password_start: usize = 0;
     let mut password_length: usize = 0;
     let mut seed: &str = "";
@@ -17,15 +13,19 @@ fn solve_1(input: &str) -> String {
             _ => {}
         }
     }
-    seed_length = seed.len();
+    return (seed, password_start, password_length);
+}
+
+fn solve_1(input: &str) -> String {
+    let (seed, password_start, password_length) = parse_input(input);
+    let seed_length = seed.len();
     let steps = (((1.0 + 8.0 * (password_start + password_length - seed_length) as f64).sqrt() - 1.0) / 2.0).ceil() as usize;
     let total_length = seed_length + steps * (steps + 1) / 2;
+
     let mut filled: Vec<char> = vec!['_'; total_length];
-//     println!("seed_length: {}, password_start: {}, password_length: {}, steps: {}, total_length: {}", seed_length, password_start, password_length, steps, total_length);
     for ix in 0..seed_length {
         filled[ix] = seed.chars().nth(ix).unwrap();
     }
-//     println!("filled: {:?}", filled.clone().into_iter().collect::<String>());
     let mut base = seed_length;
     for step in 1..=steps {
         for ix in 0..step {
@@ -33,13 +33,39 @@ fn solve_1(input: &str) -> String {
         }
         base += step;
     }
-//     println!("filled: {:?}", filled.clone().into_iter().collect::<String>());
     let result = filled.clone().get(password_start-1..password_start + password_length-1).unwrap().into_iter().collect::<String>();
     result
 }
 
 
-fn solve_2(_input: &str) -> String { "0".to_string() }
+fn solve_2(input: &str) -> String {
+    const ADDITION: usize = 100000000000000;
+    let input_data = parse_input(input);
+    let mut out = String::new();
+    for ix in 0..input_data.2 {
+        out.push(get_char(input_data.0, ADDITION + input_data.1 + ix));
+    }
+    return out
+}
+
+
+fn get_char(seed: &str, ix: usize) -> char {
+    let seed_length = seed.len();
+    if seed_length == 0 {
+        return '?';
+    }
+    if seed_length == 1 {
+        return seed.chars().nth(0).unwrap();
+    }
+
+    if ix <= seed_length {
+        return seed.chars().nth(ix-1).unwrap();
+    }
+
+    let n = (((1.0 + 8.0 * (ix - seed_length) as f64).sqrt() - 1.0) / 2.0).ceil() as usize;
+    let new_ix = n * (n + 1) / 2 + n + seed_length - ix;
+    get_char(seed, new_ix)
+}
 
 
 fn main() {
