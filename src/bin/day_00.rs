@@ -35,6 +35,7 @@ mod tests {
         ];
 
         for (input, expected) in FIXTURES {
+            println!("input: \n{}\nexpected: {}", input, expected);
             assert_eq!(solve_1(input), expected);
         }
     }
@@ -46,6 +47,7 @@ mod tests {
         ];
 
         for (input, expected) in FIXTURES {
+            println!("input: \n{}\nexpected: {}", input, expected);
             assert_eq!(solve_2(input), expected);
         }
     }
