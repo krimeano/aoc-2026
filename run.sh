@@ -1,2 +1,2 @@
 clear
-cargo run --quiet --bin day_09
+cargo run --quiet --bin day_10
