@@ -31,8 +31,8 @@ fn solve_region(region: &[&str]) -> usize {
     for ix in 0..height {
         for jy in 0..width {
             let c = region[ix].chars().nth(jy).unwrap();
-            if c == 'S' {
-                // println!("found S at ({}, {})", ix, jy);
+            if c == '@' {
+                // println!("found @ at ({}, {})", ix, jy);
                 total += find_path_length(region, (ix, jy)).unwrap();
             }
         }
@@ -59,8 +59,8 @@ fn find_path_length(region: &[&str], start: (usize, usize)) -> Option<usize> {
                 if c == '#' || visited.contains(&(nx, ny)) { continue; }
                 // println!("\tneighbor {:?} = {:?}", n, c);
 
-                if c == '@' {
-                    // println!("found @ at ({}, {}), length = {}", nx, ny, length);
+                if c == 'S' {
+                    // println!("found S at ({}, {}), length = {}", nx, ny, length);
                     return Some(length);
                 }
 
