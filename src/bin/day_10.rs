@@ -3,40 +3,53 @@ use std::collections::HashSet;
 
 const DIRECTIONS: [char; 4] = ['U', 'D', 'L', 'R'];
 
-fn solve_1(input: &str) -> usize     {
+fn solve_1(input: &str) -> usize { solve_general(input, false) }
+
+fn solve_2(input: &str) -> usize { solve_general(input, true   ) }
+
+fn solve_general(input: &str, all_together: bool) -> usize {
     let mut total = 1;
     let mut region = Vec::new();
     for line in input.lines() {
         let row = line.trim();
         if row.is_empty() {
-            total *= solve_region(&region);
+            total *= solve_region(&region, all_together);
             region = Vec::new();
         } else {
             region.push(row);
         }
     }
     if !region.is_empty() {
-        total *= solve_region(&region);
+        total *= solve_region(&region, all_together);
     }
     total
 }
 
-fn solve_2(_input: &str) -> usize { 0 }
-
-fn solve_region(region: &[&str]) -> usize {
-    // println!("\nregion\n{}", region.join("\n"));
+fn solve_region(region: &[&str], all_together: bool) -> usize {
+    println!("\nregion\n{}", region.join("\n"));
     let height = region.len();
     if height == 0 { return 0; }
     let width = region[0].len();
     if width == 0 { return 0; }
-    let mut total = 0;
+    let mut robots = Vec::new();
+
     for ix in 0..height {
         for jy in 0..width {
             let c = region[ix].chars().nth(jy).unwrap();
             if c == '@' {
                 // println!("found @ at ({}, {})", ix, jy);
-                total += find_path_length(region, vec![(ix, jy)]).unwrap();
+                robots.push((ix, jy));
             }
+        }
+    }
+
+    let mut total = 0;
+
+    if all_together {
+        total = find_path_length(region, robots).unwrap();
+    } else {
+        for (ix, jy) in robots {
+            total += find_path_length(region, vec![(ix, jy)]).unwrap();
         }
     }
     total
@@ -89,15 +102,6 @@ fn find_path_length(region: &[&str], start: Vec<(usize, usize)>) -> Option<usize
         wave = new_wave.into_iter().collect();
     }
     None
-}
-
-fn get_neighbors(pos: (usize, usize)) -> Vec<(usize, usize)> {
-    return vec![
-        (pos.0-1, pos.1),
-        (pos.0 + 1, pos.1),
-        (pos.0, pos.1 - 1),
-        (pos.0, pos.1 + 1),
-    ];
 }
 
 fn str_state(state: &Vec<(usize, usize)>) -> String {
