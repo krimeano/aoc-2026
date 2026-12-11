@@ -1,6 +1,8 @@
 use std::time::Instant;
 use std::collections::HashSet;
 
+const DIRECTIONS: [char; 4] = ['U', 'D', 'L', 'R'];
+
 fn solve_1(input: &str) -> usize     {
     let mut total = 1;
     let mut region = Vec::new();
@@ -33,38 +35,54 @@ fn solve_region(region: &[&str]) -> usize {
             let c = region[ix].chars().nth(jy).unwrap();
             if c == '@' {
                 // println!("found @ at ({}, {})", ix, jy);
-                total += find_path_length(region, (ix, jy)).unwrap();
+                total += find_path_length(region, vec![(ix, jy)]).unwrap();
             }
         }
     }
     total
 }
 
-fn find_path_length(region: &[&str], start: (usize, usize)) -> Option<usize> {
+fn find_path_length(region: &[&str], start: Vec<(usize, usize)>) -> Option<usize> {
     let mut visited = HashSet::new();
-    let mut wave = vec![start];
-    visited.insert(start);
+    let mut wave = vec![start.clone()];
+    visited.insert(str_state(&start));
     let mut length = 0;
+
     while !wave.is_empty() {
         length += 1;
         let mut new_wave = HashSet::new();
 
         while !wave.is_empty() {
-            let item = wave.remove(0);
-            // println!("item {:?}", item);
-            visited.insert(item.clone());
-            for n in get_neighbors(item) {
-                let (nx, ny) = n;
-                let c = region[nx].chars().nth(ny).unwrap();
-                if c == '#' || visited.contains(&(nx, ny)) { continue; }
-                // println!("\tneighbor {:?} = {:?}", n, c);
+            let robots = wave.remove(0);
 
-                if c == 'S' {
-                    // println!("found S at ({}, {}), length = {}", nx, ny, length);
+            let current_state = str_state(&robots);
+            visited.insert(current_state);
+
+            for d in DIRECTIONS {
+                let mut new_robots = Vec::new();
+
+                for robot in &robots {
+                    let new_robot = match d {
+                        'U' => (robot.0 - 1, robot.1),
+                        'D' => (robot.0 + 1, robot.1),
+                        'L' => (robot.0, robot.1 - 1),
+                        'R' => (robot.0, robot.1 + 1),
+                        _ => panic!("invalid direction {}", d),
+                    };
+
+                    let c = region[new_robot.0].chars().nth(new_robot.1).unwrap();
+                    new_robots.push(if c == '#' { *robot } else { new_robot });
+                }
+
+                let new_state = str_state(&new_robots);
+                if visited.contains(&new_state) { continue; } // no change or already visited
+
+                if new_robots.iter()
+                    .all(|(x, y)| region[*x].chars().nth(*y).unwrap() == 'S') {
                     return Some(length);
                 }
 
-                new_wave.insert((nx, ny));
+                new_wave.insert(new_robots);
             }
         }
 
@@ -80,6 +98,10 @@ fn get_neighbors(pos: (usize, usize)) -> Vec<(usize, usize)> {
         (pos.0, pos.1 - 1),
         (pos.0, pos.1 + 1),
     ];
+}
+
+fn str_state(state: &Vec<(usize, usize)>) -> String {
+    state.iter().map(|(x, y)| format!("({},{})", x, y)).collect::<Vec<String>>().join(";")
 }
 
 fn main() {
@@ -102,11 +124,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_solve_1() {
-        const FIXTURES: [(&str, usize); 1] = [
-            (r#"###################
+    const TEST_INPUT: &str = r#"###################
 #@#...#@....#@....#
 #.#.#.#.###.#.#####
 #...#.#.#.#.#.#...#
@@ -131,7 +149,12 @@ mod tests {
 #.#.#.###.###.#.#.###.#.#
 #.#....S#.....#S#...#..S#
 #########################
-"#, 48384),
+"#;
+    #[test]
+    fn test_solve_1() {
+
+        const FIXTURES: [(&str, usize); 1] = [
+            (TEST_INPUT, 48384),
         ];
 
         for (input, expected) in FIXTURES {
@@ -143,7 +166,7 @@ mod tests {
     #[test]
     fn test_solve_2() {
         const FIXTURES: [(&str, usize); 1] = [
-            (r#""#, 0),
+            (TEST_INPUT, 21 * 16 * 34),
         ];
 
         for (input, expected) in FIXTURES {
