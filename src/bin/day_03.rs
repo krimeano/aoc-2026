@@ -1,81 +1,47 @@
 use std::time::Instant;
-use std::collections::HashMap;
 
-fn get_trees(input: &str) -> (usize, HashMap<usize, HashMap<usize, usize>>) {
-    let lines: Vec<&str> = input
+fn solve_1(input: &str) -> usize {
+    let rows = input
         .split('\n')
         .filter(|line| !line.trim().is_empty())
-        .collect();
+        .map(|line| line.trim().chars().collect::<Vec<char>>())
+        .collect::<Vec<Vec<char>>>();
 
-    let size = lines.len();
+    let height = rows.len();
 
-    let mut trees: HashMap<usize, HashMap<usize, usize>> = HashMap::new();
-
-    for ix in 0..size {
-        let mut row: HashMap<usize, usize> = HashMap::new();
-        for jy in 0..size {
-            if lines[ix].chars().nth(jy).unwrap() == '#' {
-                row.insert(jy, 1);
-            }
-        }
-        trees.insert(ix, row);
+    if height == 0 {
+        return 0;
     }
 
-    (size, trees)
-}
+    let width = rows[0].len();
 
-fn solve_1(input: &str) -> u32 {
-    let (_size, trees) = get_trees(input);
     let mut result = 0;
-    for x0 in trees.keys() {
-        let row = trees.get(x0).unwrap();
-        let mut keys = row.keys().collect::<Vec<&usize>>();
-        keys.sort();
-        if keys.len() < 2 {
-            continue;
-        }
 
-        for jy0 in 0..(keys.len()-1) {
-            for jy1 in jy0+1..keys.len() {
-                let y0 = *keys[jy0];
-                let y1 = *keys[jy1];
-                let d = y1 - y0;
-                let x1 = x0 + d;
-                if !trees.contains_key(&x1) {
+    for ix0 in 0..height-1 {
+        for jy0 in 0..width-1 {
+            if rows[ix0][jy0] != '#' {
+                continue;
+            }
+            for ix1 in ix0+1..height {
+                if rows[ix1][jy0] != '#' {
                     continue;
                 }
-                let next_row = trees.get(&x1).unwrap();
-                if next_row.contains_key(&y0) && next_row.contains_key(&y1) {
-                    result += 1;
+                let jy1 = jy0 + ix1 - ix0;
+                if jy1 >= width {
+                    break;
+                }
+                if rows[ix0][jy1] == '#' && rows[ix1][jy1] == '#' {
+                    result += 1
                 }
             }
         }
-    }
 
+    }
     result
 }
 
-fn solve_2(input: &str) -> u32 {
-    let (size, trees) = get_trees(input);
-    print_trees(size, &trees);
+fn solve_2(_input: &str) -> usize {
     0
-}
-
-fn print_trees(size: usize, trees: &HashMap<usize, HashMap<usize, usize>>) {
-    print!("TREES:");
-    for ix in 0..size {
-        let row = trees.get(&ix).unwrap();
-        for jy in 0..size {
-            if row.contains_key(&jy) {
-                print!("#");
-            } else {
-                print!(".");
-            }
-        }
-        println!();
-    }
-    println!("{:?}", size);
-    println!("{:?}", trees);
 }
 
 fn main() {
@@ -100,7 +66,7 @@ mod tests {
 
     #[test]
     fn test_solve_1() {
-        const FIXTURES: [(&str, u32); 11] = [
+        const FIXTURES: [(&str, usize); 11] = [
             (r#"
 #...#
 .....
@@ -200,7 +166,7 @@ mod tests {
 
     #[test]
     fn test_solve_2() {
-        const FIXTURES: [(&str, u32); 8] = [
+        const FIXTURES: [(&str, usize); 8] = [
             (r#"
 #...#
 .....
