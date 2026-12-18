@@ -115,6 +115,11 @@ fn solve_1(input: &str) -> (i32,i32) {
         }
     }
     // print!("values: {:?}\n", values);
+    let mut kk = values.keys().collect::<Vec<_>>();
+    kk.sort();
+    for k in kk {
+        println!("{}: {:?}", k, values.get(k).unwrap());
+    }
     *values.get("SHOVEL").unwrap()
 }
 
@@ -158,17 +163,6 @@ D is between E and B
 
         for (input, expected) in FIXTURES {
             assert_eq!(solve_1(input), expected);
-        }
-    }
-
-    #[test]
-    fn test_solve_2() {
-        const FIXTURES: [(&str, u32); 1] = [
-            (r#""#, 0),
-        ];
-
-        for (input, expected) in FIXTURES {
-            assert_eq!(solve_2(input), expected);
         }
     }
 }
